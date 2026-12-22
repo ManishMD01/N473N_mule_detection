@@ -1,0 +1,71 @@
+model:
+  algorithm: xgboost
+  feature_groups:
+    behavioral:
+      - txn_count_total
+      - in_count_total
+      - out_count_total
+      - in_amount_total
+      - out_amount_total
+      - net_amount
+      - in_count_7d
+      - out_count_7d
+      - in_amount_7d
+      - out_amount_7d
+      - in_count_30d
+      - out_count_30d
+      - velocity_count_1h
+      - velocity_amount_1h
+      - velocity_count_24h
+      - velocity_amount_24h
+      - median_hold_time_hours
+      - pass_through_ratio_24h
+      - balance_std
+      - balance_cv
+      - max_drawdown
+      - max_gap_days
+      - days_since_last_activity
+      - active_days
+      - unique_in_counterparties
+      - unique_out_counterparties
+      - avg_in_amount
+      - avg_out_amount
+      - large_txn_count
+      - sub_threshold_count
+      - after_hours_ratio
+    static:
+      - account_age_days
+      - kyc_risk_score
+      - kyc_verified
+      - income_band_ordinal
+      - account_type_ordinal
+      - is_business
+      - is_joint
+      - account_status_ordinal
+    graph:
+      - pagerank
+      - pagerank_count
+      - in_degree
+      - out_degree
+      - in_strength
+      - out_strength
+      - in_out_degree_ratio
+      - in_out_weight_ratio
+      - betweenness
+      - community_size
+      - is_large_community
+      - scc_size
+      - has_cycle
+      - two_cycle_count
+      - three_cycle_count
+      - fan_in
+      - fan_out
+      - shared_device_count
+      - shared_ip_count
+      - shared_account_count
+      - max_device_account_count
+      - max_ip_account_count
+
+shap:
+  top_k: 8
+  sample_size: 200

@@ -1,0 +1,56 @@
+seed: 42
+
+paths:
+  data_dir: data
+  artifacts_dir: artifacts
+
+generator:
+  num_accounts: 600
+  observation_days: 180
+  mule_ratio: 0.22
+  typology_weights:
+    layering: 0.30
+    smurfing: 0.25
+    dormant_spike: 0.20
+    shared_infrastructure: 0.25
+  min_ring_size: 3
+  max_ring_size: 10
+  structuring_threshold: 10000.0
+  dormant_gap_days: [60, 150]
+  transaction_jitter_days: 2
+
+ml:
+  test_size: 0.2
+  calibration_size: 0.15
+  random_state: 42
+  threshold: 0.75
+  calibration: isotonic
+  scale_pos_weight: auto
+  n_estimators: 350
+  max_depth: 4
+  learning_rate: 0.05
+  subsample: 0.85
+  colsample_bytree: 0.85
+  min_child_weight: 3
+  reg_lambda: 1.0
+  smote: false
+
+llm:
+  provider: openai_compatible
+  model: gpt-4o-mini
+  base_url: https://api.openai.com/v1
+  api_key_env: OPENAI_API_KEY
+  temperature: 0.2
+  max_tokens: 1500
+  timeout_seconds: 30
+  max_retries: 2
+  fallback: mock
+  trigger_threshold: 0.75
+
+api:
+  risk_threshold: 0.75
+  host: 0.0.0.0
+  port: 8000
+
+ui:
+  api_base_url: http://localhost:8000
