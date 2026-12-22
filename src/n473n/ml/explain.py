@@ -45,7 +45,7 @@ def top_drivers(
             for feature, shap_value in zip(bundle.feature_columns, shap_values, strict=True)
         ]
         records.sort(key=lambda item: item["abs_shap"], reverse=True)
-        return records[:top_k]
+        return cast(list[dict[str, object]], records[:top_k])
     except Exception:
         importances = bundle.model.feature_importances_
         order = np.argsort(importances)[::-1][:top_k]

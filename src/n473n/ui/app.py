@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from typing import Any
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -225,15 +224,16 @@ def main() -> None:
             )
             if st.button("Run investigation", type="primary"):
                 try:
-                    result = service.investigate(selected_id, force=force)
-                    st.session_state["investigation_result"] = result
+                    investigation_result = service.investigate(selected_id, force=force)
+                    st.session_state["investigation_result"] = investigation_result
                     st.session_state["investigation_account"] = selected_id
                 except InvestigationSkipped as exc:
                     st.warning(str(exc))
                 except KeyError as exc:
                     st.error(str(exc))
 
-            result: dict[str, Any] | None = st.session_state.get("investigation_result")
+            stored_result = st.session_state.get("investigation_result")
+            result = stored_result
             if result and st.session_state.get("investigation_account") == selected_id:
                 report = result["report"]
                 st.success(f"Source: {report.analysis_source.upper()}")

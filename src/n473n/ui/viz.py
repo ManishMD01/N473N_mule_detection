@@ -24,8 +24,8 @@ def network_figure(
         graph.nodes[center_id]["center"] = True
     positions = nx.spring_layout(graph, seed=42, k=1.1, iterations=80)
 
-    edge_x: list[float] = []
-    edge_y: list[float] = []
+    edge_x: list[float | None] = []
+    edge_y: list[float | None] = []
     for source, target in graph.edges:
         x0, y0 = positions[source]
         x1, y1 = positions[target]

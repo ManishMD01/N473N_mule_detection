@@ -16,8 +16,10 @@ from .schemas import (
     Complicity,
     Dataset,
     Device,
+    DeviceType,
     IPAddress,
     KYCProfile,
+    OperatingSystem,
     Transaction,
     Typology,
 )
@@ -601,8 +603,11 @@ class SyntheticGenerator:
         device = Device(
             device_id=f"DEV{len(self._devices) + 1:05d}",
             fingerprint=f"fp-{self.rng.integers(0, 2**63):016x}",
-            device_type=str(self.rng.choice(["mobile", "desktop", "tablet", "web"])),
-            operating_system=str(self.rng.choice(["android", "ios", "windows", "macos", "linux"])),
+            device_type=cast(DeviceType, self.rng.choice(["mobile", "desktop", "tablet", "web"])),
+            operating_system=cast(
+                OperatingSystem,
+                self.rng.choice(["android", "ios", "windows", "macos", "linux"]),
+            ),
             first_seen=self._start,
             account_ids=ids,
         )
