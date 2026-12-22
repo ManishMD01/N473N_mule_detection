@@ -20,6 +20,8 @@ def top_drivers(
 
         explainer = shap.TreeExplainer(bundle.model)
         values = explainer.shap_values(row)
+        if isinstance(values, list):
+            values = values[1] if len(values) == 2 else values[0]
         values = np.asarray(values)
         if values.ndim == 3:
             values = values[:, :, 1]

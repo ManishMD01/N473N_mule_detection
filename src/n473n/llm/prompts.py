@@ -69,7 +69,7 @@ GRAPH EVIDENCE
 - Shared devices/IPs: {graph['shared_device_count']:.0f}/{graph['shared_ip_count']:.0f}; max device/IP account counts: {graph['max_device_account_count']:.0f}/{graph['max_ip_account_count']:.0f}
 - Accounts sharing any device/IP with this account: {graph['shared_account_count']:.0f}
 
-SUBGROUND SUMMARY
+SUBGRAPH SUMMARY
 - Nodes: {subgraph['node_count']} total ({subgraph['account_count']} accounts, {subgraph['device_count']} devices, {subgraph['ip_count']} IPs)
 - Edges: {subgraph['edge_count']} total; transaction value in subgraph: {_fmt(subgraph['transaction_value'])}
 - Top counterparties by value: {json.dumps(subgraph['top_counterparties'], default=_fmt)}

@@ -41,12 +41,12 @@ class InvestigationService:
         self.graph = graph
         self.features = (
             features
-            if "account_id" in features.index
+            if features.index.name == "account_id"
             else features.set_index("account_id", drop=False)
         )
         self.scores = (
             scores
-            if "account_id" in scores.index
+            if scores.index.name == "account_id"
             else scores.set_index("account_id")
         )
         self.repository = repository
