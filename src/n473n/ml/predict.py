@@ -7,9 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import joblib
-import numpy as np
 import pandas as pd
-import xgboost as xgb
 
 from ..config import Settings
 from ..ingestion.schemas import Dataset

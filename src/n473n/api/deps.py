@@ -59,7 +59,7 @@ class PlatformService:
         settings: Settings,
         dataset: Dataset | None = None,
         retrain: bool = False,
-    ) -> "PlatformService":
+    ) -> PlatformService:
         dataset = dataset or generate_or_load(settings)
         bundle = None
         if retrain:
@@ -171,7 +171,9 @@ class PlatformService:
             "forced": bool(force),
         }
 
-    def flagged_accounts(self, threshold: float | None = None, limit: int = 100) -> list[dict[str, Any]]:
+    def flagged_accounts(
+        self, threshold: float | None = None, limit: int = 100
+    ) -> list[dict[str, Any]]:
         threshold = self.settings.ml.threshold if threshold is None else threshold
         subset = self.scores_df[self.scores_df["mule_risk_score"] >= threshold].sort_values(
             "mule_risk_score", ascending=False

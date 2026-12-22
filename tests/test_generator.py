@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from collections import Counter
-
 import pytest
 
 from n473n.graph.builder import build_graph
@@ -24,11 +22,7 @@ def test_generator_invariants(settings):
     assert any(label.is_mule for label in dataset.labels)
     assert any(not label.is_mule for label in dataset.labels)
 
-    mule_typologies = {
-        label.typology
-        for label in dataset.labels
-        if label.is_mule
-    }
+    mule_typologies = {label.typology for label in dataset.labels if label.is_mule}
     assert mule_typologies == {
         "layering",
         "smurfing",
@@ -36,9 +30,9 @@ def test_generator_invariants(settings):
         "shared_infrastructure",
     }
 
-    txn_accounts = {
-        txn.from_account_id for txn in dataset.transactions
-    } | {txn.to_account_id for txn in dataset.transactions}
+    txn_accounts = {txn.from_account_id for txn in dataset.transactions} | {
+        txn.to_account_id for txn in dataset.transactions
+    }
     for label in dataset.labels:
         if label.is_mule:
             assert label.account_id in txn_accounts

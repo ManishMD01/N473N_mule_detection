@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 import bisect
-import math
 import statistics
 from collections import defaultdict
 from datetime import datetime, timedelta
-from typing import Iterable
 
 import pandas as pd
 
@@ -88,16 +86,12 @@ def build_behavioral_features(
                 )
             cutoff = txn.timestamp + timedelta(hours=24)
             pass_through = sum(
-                other.amount
-                for other in outs
-                if txn.timestamp <= other.timestamp <= cutoff
+                other.amount for other in outs if txn.timestamp <= other.timestamp <= cutoff
             )
             if txn.amount > 0:
                 pass_through_ratios.append(min(pass_through / txn.amount, 5.0))
         median_hold = float(statistics.median(hold_times)) if hold_times else 0.0
-        pass_through = (
-            float(statistics.median(pass_through_ratios)) if pass_through_ratios else 0.0
-        )
+        pass_through = float(statistics.median(pass_through_ratios)) if pass_through_ratios else 0.0
 
         balance_points: list[tuple[datetime, float]] = [
             (account.opened_at, account.opening_balance)
@@ -111,7 +105,6 @@ def build_behavioral_features(
         for _, delta in balance_points[1:]:
             running += delta
             balances.append(running)
-        balance_values = [value for _, value in balance_points]
         mean_balance = statistics.fmean(balances) if balances else 0.0
         std_balance = statistics.pstdev(balances) if len(balances) > 1 else 0.0
         cv = std_balance / abs(mean_balance) if mean_balance else 0.0
@@ -124,16 +117,16 @@ def build_behavioral_features(
 
         gaps = [
             (later[0] - earlier[0]).total_seconds() / 86400
-            for earlier, later in zip(balance_points, balance_points[1:])
+            for earlier, later in zip(balance_points, balance_points[1:], strict=True)
         ]
         max_gap = max(gaps) if gaps else 0.0
         last_activity = max((txn.timestamp for txn in all_sorted), default=None)
-        days_since_last = (end - last_activity).days if last_activity else (end - account.opened_at).days
+        days_since_last = (
+            (end - last_activity).days if last_activity else (end - account.opened_at).days
+        )
         active_days = len({txn.timestamp.date() for txn in all_sorted})
         after_hours = sum(
-            1
-            for txn in all_sorted
-            if txn.timestamp.hour >= 20 or txn.timestamp.hour < 6
+            1 for txn in all_sorted if txn.timestamp.hour >= 20 or txn.timestamp.hour < 6
         )
         after_hours_ratio = after_hours / len(all_sorted) if all_sorted else 0.0
 
@@ -144,8 +137,7 @@ def build_behavioral_features(
                 "out_count_total": len(outs),
                 "in_amount_total": sum(txn.amount for txn in ins),
                 "out_amount_total": sum(txn.amount for txn in outs),
-                "net_amount": sum(txn.amount for txn in ins)
-                - sum(txn.amount for txn in outs),
+                "net_amount": sum(txn.amount for txn in ins) - sum(txn.amount for txn in outs),
                 "in_count_7d": in_counts_7d,
                 "out_count_7d": out_counts_7d,
                 "in_amount_7d": in_amounts_7d,
@@ -203,17 +195,11 @@ def build_static_features(dataset: Dataset, end: datetime | None = None) -> pd.D
                 "account_age_days": float(max(0, (end - account.opened_at).days)),
                 "kyc_risk_score": risk_scores.get(account.kyc.risk_tier, 0.0),
                 "kyc_verified": float(account.kyc.verified),
-                "income_band_ordinal": float(
-                    income_scores.get(account.kyc.income_band, 0)
-                ),
-                "account_type_ordinal": float(
-                    type_scores.get(account.account_type, 0)
-                ),
+                "income_band_ordinal": float(income_scores.get(account.kyc.income_band, 0)),
+                "account_type_ordinal": float(type_scores.get(account.account_type, 0)),
                 "is_business": float(account.account_type == "business"),
                 "is_joint": float(account.account_type == "joint"),
-                "account_status_ordinal": float(
-                    status_scores.get(account.status, 0)
-                ),
+                "account_status_ordinal": float(status_scores.get(account.status, 0)),
             }
         )
     return pd.DataFrame(rows).set_index("account_id", drop=False)

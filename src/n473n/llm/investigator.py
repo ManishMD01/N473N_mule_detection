@@ -45,9 +45,7 @@ class InvestigationService:
             else features.set_index("account_id", drop=False)
         )
         self.scores = (
-            scores
-            if scores.index.name == "account_id"
-            else scores.set_index("account_id")
+            scores if scores.index.name == "account_id" else scores.set_index("account_id")
         )
         self.repository = repository
         self.client = client or create_llm_client(settings)
@@ -95,16 +93,12 @@ class InvestigationService:
     def _build_context(self, account_id: str, score: float) -> dict[str, Any]:
         account = self._account_map[account_id]
         feature = self.features.loc[account_id]
-        drivers = top_drivers(
-            self.bundle, feature, top_k=self.settings.model.shap_top_k
-        )
+        drivers = top_drivers(self.bundle, feature, top_k=self.settings.model.shap_top_k)
         nodes, edges = self.graph.subgraph(account_id, depth=2)
         account_nodes = [node for node in nodes if node["type"] == "account"]
         device_nodes = [node for node in nodes if node["type"] == "device"]
         ip_nodes = [node for node in nodes if node["type"] == "ip"]
-        transaction_edges = [
-            edge for edge in edges if edge.get("type") == "transaction"
-        ]
+        transaction_edges = [edge for edge in edges if edge.get("type") == "transaction"]
 
         counterparty_totals: dict[str, dict[str, float]] = {}
         for edge in transaction_edges:
@@ -146,8 +140,7 @@ class InvestigationService:
             )
         if float(feature.get("pass_through_ratio_24h", 0)) >= 0.5:
             evidence_notes.append(
-                f"Median 24h pass-through ratio is "
-                f"{float(feature['pass_through_ratio_24h']):.2f}."
+                f"Median 24h pass-through ratio is {float(feature['pass_through_ratio_24h']):.2f}."
             )
         if top_counterparties:
             evidence_notes.append(
@@ -218,9 +211,7 @@ class InvestigationService:
                 "country": account.country,
                 "currency": account.currency,
                 "opened_at": account.opened_at.isoformat(),
-                "account_age_days": float(
-                    (self.dataset.observation_end - account.opened_at).days
-                ),
+                "account_age_days": float((self.dataset.observation_end - account.opened_at).days),
                 "kyc_risk_tier": account.kyc.risk_tier,
                 "kyc_verified": account.kyc.verified,
                 "occupation": account.kyc.occupation,
@@ -262,7 +253,11 @@ class InvestigationService:
         account_id = context["account"]["account_id"]
         score = context["risk_score"]
 
-        if graph["shared_device_count"] >= 2 or graph["shared_ip_count"] >= 2 or graph["shared_account_count"] >= 4:
+        if (
+            graph["shared_device_count"] >= 2
+            or graph["shared_ip_count"] >= 2
+            or graph["shared_account_count"] >= 4
+        ):
             hypothesis = "shared_infrastructure"
         elif behavior["sub_threshold_count"] >= 5 and behavior["sub_threshold_count"] > 2 * max(
             behavior["large_txn_count"], 1.0
@@ -294,9 +289,7 @@ class InvestigationService:
                 else "deceived_victim"
             )
         elif hypothesis == "dormant_spike":
-            complicity = (
-                "unwitting_victim" if behavior["max_gap_days"] >= 60 else "deceived_victim"
-            )
+            complicity = "unwitting_victim" if behavior["max_gap_days"] >= 60 else "deceived_victim"
         else:
             complicity = "unknown"
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -158,9 +158,7 @@ def _shap_summary(
     try:
         import shap
 
-        sample = features.sample(
-            n=min(sample_size, len(features)), random_state=seed
-        )
+        sample = features.sample(n=min(sample_size, len(features)), random_state=seed)
         explainer = shap.TreeExplainer(model)
         values = explainer.shap_values(sample)
         if isinstance(values, list):
@@ -185,7 +183,10 @@ def _shap_summary(
             "method": "gain_fallback",
             "error": str(exc),
             "features": [
-                {"feature": str(features.columns[index]), "mean_abs_shap": float(importances[index])}
+                {
+                    "feature": str(features.columns[index]),
+                    "mean_abs_shap": float(importances[index]),
+                }
                 for index in order
             ],
         }
@@ -261,15 +262,11 @@ def train_model(
 
     test_raw = model.predict_proba(X_test)[:, 1] if len(X_test) else np.array([])
     test_prob = (
-        np.clip(apply_calibrator(calibrator, test_raw), 0.0, 1.0)
-        if len(test_raw)
-        else np.array([])
+        np.clip(apply_calibrator(calibrator, test_raw), 0.0, 1.0) if len(test_raw) else np.array([])
     )
     threshold = settings.ml.threshold
     metrics = _metrics(y_test, test_prob, threshold) if len(y_test) else {}
-    metrics_at_half = (
-        _metrics(y_test, test_prob, 0.5) if len(y_test) else {}
-    )
+    metrics_at_half = _metrics(y_test, test_prob, 0.5) if len(y_test) else {}
 
     shap_info = _shap_summary(
         model,
@@ -285,12 +282,14 @@ def train_model(
     joblib.dump(calibrator, models_dir / "calibrator.joblib")
 
     metadata = {
-        "trained_at": datetime.now(timezone.utc).isoformat(),
+        "trained_at": datetime.now(UTC).isoformat(),
         "algorithm": settings.model.algorithm,
         "feature_columns": list(features.columns),
         "calibration": settings.ml.calibration,
         "calibrator_method": getattr(calibrator, "__class__", type(calibrator)).__name__,
-        "scale_pos_weight": float(scale_pos_weight) if isinstance(scale_pos_weight, float) else scale_pos_weight,
+        "scale_pos_weight": float(scale_pos_weight)
+        if isinstance(scale_pos_weight, float)
+        else scale_pos_weight,
         "params": {
             "n_estimators": settings.ml.n_estimators,
             "max_depth": settings.ml.max_depth,

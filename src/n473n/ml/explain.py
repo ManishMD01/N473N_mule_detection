@@ -40,7 +40,7 @@ def top_drivers(
                 "abs_shap": abs(float(shap_value)),
                 "direction": "increases_risk" if float(shap_value) >= 0 else "decreases_risk",
             }
-            for feature, shap_value in zip(bundle.feature_columns, shap_values)
+            for feature, shap_value in zip(bundle.feature_columns, shap_values, strict=True)
         ]
         records.sort(key=lambda item: item["abs_shap"], reverse=True)  # type: ignore[arg-type]
         return records[:top_k]

@@ -3,26 +3,26 @@
 from __future__ import annotations
 
 import math
-from datetime import datetime, timedelta, timezone
-from typing import Iterable, Literal
+from collections.abc import Iterable
+from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 import numpy as np
 
-from ..config import GeneratorSettings, Settings
+from ..config import Settings
 from .schemas import (
     Account,
     AccountLabel,
     Complicity,
     Dataset,
     Device,
-    DeviceType,
     IPAddress,
     KYCProfile,
     Transaction,
     Typology,
 )
 
-OBSERVATION_END = datetime(2026, 12, 22, 23, 59, 59, tzinfo=timezone.utc)
+OBSERVATION_END = datetime(2026, 12, 22, 23, 59, 59, tzinfo=UTC)
 
 MULE_TYPHOLOGIES: tuple[Typology, ...] = (
     "layering",
@@ -32,22 +32,79 @@ MULE_TYPHOLOGIES: tuple[Typology, ...] = (
 )
 
 FIRST_NAMES = [
-    "Ava", "Liam", "Sofia", "Noah", "Mia", "Ethan", "Isabella", "Lucas",
-    "Mali", "Zara", "Omar", "Nadia", "Kenji", "Priya", "Carlos", "Emma",
-    "Ravi", "Sophie", "Andrei", "Fatima", "Diego", "Chloe", "Tariq", "Ingrid",
+    "Ava",
+    "Liam",
+    "Sofia",
+    "Noah",
+    "Mia",
+    "Ethan",
+    "Isabella",
+    "Lucas",
+    "Mali",
+    "Zara",
+    "Omar",
+    "Nadia",
+    "Kenji",
+    "Priya",
+    "Carlos",
+    "Emma",
+    "Ravi",
+    "Sophie",
+    "Andrei",
+    "Fatima",
+    "Diego",
+    "Chloe",
+    "Tariq",
+    "Ingrid",
 ]
 LAST_NAMES = [
-    "Chen", "Silva", "Novak", "Okafor", "Patel", "Keller", "Haddad", "Rossi",
-    "Kim", "Nguyen", "Fischer", "Ivanov", "Garcia", "Cohen", "Mbeki", "Larsen",
+    "Chen",
+    "Silva",
+    "Novak",
+    "Okafor",
+    "Patel",
+    "Keller",
+    "Haddad",
+    "Rossi",
+    "Kim",
+    "Nguyen",
+    "Fischer",
+    "Ivanov",
+    "Garcia",
+    "Cohen",
+    "Mbeki",
+    "Larsen",
 ]
 OCCUPATIONS = [
-    "software engineer", "registered nurse", "teacher", "logistics coordinator",
-    "small business owner", "accountant", "construction worker", "data analyst",
-    "retail manager", "consultant", "driver", "student",
+    "software engineer",
+    "registered nurse",
+    "teacher",
+    "logistics coordinator",
+    "small business owner",
+    "accountant",
+    "construction worker",
+    "data analyst",
+    "retail manager",
+    "consultant",
+    "driver",
+    "student",
 ]
 COUNTRIES = [
-    "US", "GB", "DE", "NG", "PK", "RU", "CN", "BR", "IN", "MX", "FR", "NL",
-    "TR", "VN", "AE",
+    "US",
+    "GB",
+    "DE",
+    "NG",
+    "PK",
+    "RU",
+    "CN",
+    "BR",
+    "IN",
+    "MX",
+    "FR",
+    "NL",
+    "TR",
+    "VN",
+    "AE",
 ]
 INCOME_BANDS = ("lt_25k", "25_50k", "50_100k", "gt_100k")
 COMPLICITY_WEIGHTS: dict[Typology, dict[Complicity, float]] = {
@@ -153,7 +210,9 @@ class SyntheticGenerator:
                 typology = self._account_typology(account_id)
                 self._labels[account_id] = self._make_label(account_id, typology, is_mule=False)
 
-        transactions = sorted(self._transactions, key=lambda txn: (txn.timestamp, txn.transaction_id))
+        transactions = sorted(
+            self._transactions, key=lambda txn: (txn.timestamp, txn.transaction_id)
+        )
         return Dataset(
             accounts=list(self._accounts.values()),
             devices=list(self._devices.values()),
@@ -165,9 +224,7 @@ class SyntheticGenerator:
         )
 
     # ------------------------------------------------------------------ setup
-    def _allocate_counts(
-        self, total: int, weights: dict[str, float]
-    ) -> dict[Typology, int]:
+    def _allocate_counts(self, total: int, weights: dict[str, float]) -> dict[Typology, int]:
         keys = [key for key, value in weights.items() if value > 0]  # type: ignore[list-item]
         if not keys:
             keys = ["layering"]  # type: ignore[list-item]
@@ -209,13 +266,17 @@ class SyntheticGenerator:
             opened_at = self._end - timedelta(days=1)
 
         if is_mule:
-            risk_tier = str(self.rng.choice(["high", "high", "medium", "low"], p=[0.65, 0.2, 0.1, 0.05]))
+            risk_tier = str(
+                self.rng.choice(["high", "high", "medium", "low"], p=[0.65, 0.2, 0.1, 0.05])
+            )
             verified = bool(self.rng.random() < 0.9)
             opening_balance = float(self.rng.uniform(0, 2500))
             status = "active"
         else:
             risk_tier = str(
-                self.rng.choice(["low", "low", "medium", "medium", "high"], p=[0.6, 0.2, 0.15, 0.04, 0.01])
+                self.rng.choice(
+                    ["low", "low", "medium", "medium", "high"], p=[0.6, 0.2, 0.15, 0.04, 0.01]
+                )
             )
             verified = bool(self.rng.random() < 0.96)
             opening_balance = float(self.rng.lognormal(mean=math.log(2500), sigma=0.9))
@@ -293,7 +354,11 @@ class SyntheticGenerator:
             min_size = max(2, min(self.gs.min_ring_size, len(pool)))
             max_size = min(self.gs.max_ring_size, len(pool))
             while pool:
-                size = int(self.rng.integers(min_size, max_size + 1)) if max_size > min_size else min_size
+                size = (
+                    int(self.rng.integers(min_size, max_size + 1))
+                    if max_size > min_size
+                    else min_size
+                )
                 size = min(size, len(pool))
                 ring = pool[:size]
                 del pool[:size]
@@ -308,7 +373,7 @@ class SyntheticGenerator:
             if self._labels[account.account_id].typology == "legitimate"
             and account.account_id not in self._ring_members
         ]
-        for typology, ring_list in rings.items():
+        for ring_list in rings.values():
             for ring in ring_list:
                 shared_device = self._add_device(ring)
                 shared_ip = self._add_ip(ring)
@@ -480,23 +545,23 @@ class SyntheticGenerator:
             incoming = self.rng.random() < 0.55
             if incoming:
                 counterparty = self._random_account(exclude={account_id})
-                amount = self._lognormal(
-                    3_000, 1.2, low=50, high=40_000
+                amount = self._lognormal(3_000, 1.2, low=50, high=40_000)
+                channel = str(
+                    self.rng.choice(["online", "mobile", "wire", "atm", "pos", "internal"])
                 )
-                channel = str(self.rng.choice(["online", "mobile", "wire", "atm", "pos", "internal"]))
-                self._add_transaction(counterparty, account_id, amount, self._random_ts(), channel=channel)
+                self._add_transaction(
+                    counterparty, account_id, amount, self._random_ts(), channel=channel
+                )
             else:
                 counterparty = self._random_account(exclude={account_id})
-                amount = self._lognormal(
-                    1_800, 1.2, low=20, high=25_000
-                )
+                amount = self._lognormal(1_800, 1.2, low=20, high=25_000)
                 channel = str(self.rng.choice(["online", "mobile", "pos", "atm", "internal"]))
-                self._add_transaction(account_id, counterparty, amount, self._random_ts(), channel=channel)
+                self._add_transaction(
+                    account_id, counterparty, amount, self._random_ts(), channel=channel
+                )
 
     # ------------------------------------------------------------------- helpers
-    def _make_label(
-        self, account_id: str, typology: Typology, is_mule: bool
-    ) -> AccountLabel:
+    def _make_label(self, account_id: str, typology: Typology, is_mule: bool) -> AccountLabel:
         if not is_mule:
             return AccountLabel(
                 account_id=account_id,
@@ -518,7 +583,9 @@ class SyntheticGenerator:
             "layering": "Rapid pass-through and layering across multiple accounts.",
             "smurfing": "Sub-threshold deposits consolidated by a mule hub.",
             "dormant_spike": "Sudden high-value activity after a prolonged dormancy period.",
-            "shared_infrastructure": "Activity linked through shared devices and network infrastructure.",
+            "shared_infrastructure": (
+                "Activity linked through shared devices and network infrastructure."
+            ),
         }[typology]
         return AccountLabel(
             account_id=account_id,
@@ -535,9 +602,7 @@ class SyntheticGenerator:
             device_id=f"DEV{len(self._devices) + 1:05d}",
             fingerprint=f"fp-{self.rng.integers(0, 2**63):016x}",
             device_type=str(self.rng.choice(["mobile", "desktop", "tablet", "web"])),
-            operating_system=str(
-                self.rng.choice(["android", "ios", "windows", "macos", "linux"])
-            ),
+            operating_system=str(self.rng.choice(["android", "ios", "windows", "macos", "linux"])),
             first_seen=self._start,
             account_ids=ids,
         )
@@ -573,7 +638,12 @@ class SyntheticGenerator:
                 continue
             return ".".join(
                 str(part)
-                for part in (first, second, int(self.rng.integers(1, 255)), int(self.rng.integers(1, 255)))
+                for part in (
+                    first,
+                    second,
+                    int(self.rng.integers(1, 255)),
+                    int(self.rng.integers(1, 255)),
+                )
             )
 
     def _add_transaction(
@@ -588,9 +658,7 @@ class SyntheticGenerator:
     ) -> Transaction:
         if source not in self._accounts or destination not in self._accounts:
             raise ValueError("unknown account in transaction")
-        opened_at = max(
-            self._accounts[source].opened_at, self._accounts[destination].opened_at
-        )
+        opened_at = max(self._accounts[source].opened_at, self._accounts[destination].opened_at)
         if timestamp < opened_at:
             timestamp = opened_at + timedelta(seconds=float(self.rng.integers(1, 3600)))
         timestamp = min(max(timestamp, self._start), self._end)
@@ -608,9 +676,7 @@ class SyntheticGenerator:
         self._transactions.append(txn)
         return txn
 
-    def _random_ts(
-        self, after: datetime | None = None, before: datetime | None = None
-    ) -> datetime:
+    def _random_ts(self, after: datetime | None = None, before: datetime | None = None) -> datetime:
         low = max(self._start, after or self._start)
         high = min(self._end, before or self._end)
         if high <= low:

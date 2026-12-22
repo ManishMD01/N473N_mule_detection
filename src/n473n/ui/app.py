@@ -48,9 +48,7 @@ def _driver_chart(drivers: list[dict]) -> go.Figure:
     labels = [item["feature"] for item in ordered][::-1]
     values = [item["shap_value"] for item in ordered][::-1]
     colors = ["#d62728" if value >= 0 else "#1f77b4" for value in values]
-    figure = go.Figure(
-        go.Bar(x=values, y=labels, orientation="h", marker={"color": colors})
-    )
+    figure = go.Figure(go.Bar(x=values, y=labels, orientation="h", marker={"color": colors}))
     figure.update_layout(
         title="Top SHAP risk drivers",
         xaxis_title="SHAP contribution to risk",
@@ -103,9 +101,7 @@ def main() -> None:
 
     candidate_ids = [item["account_id"] for item in flagged]
     if not candidate_ids:
-        candidate_ids = (
-            service.scores_df.nlargest(20, "mule_risk_score")["account_id"].tolist()
-        )
+        candidate_ids = service.scores_df.nlargest(20, "mule_risk_score")["account_id"].tolist()
     selected_id = st.sidebar.selectbox("Inspect account", candidate_ids, index=0)
 
     flagged_table = pd.DataFrame(
@@ -144,7 +140,9 @@ def main() -> None:
 
         left, right = st.columns([1, 2])
         with left:
-            st.plotly_chart(_gauge(score_payload["mule_risk_score"], threshold), use_container_width=True)
+            st.plotly_chart(
+                _gauge(score_payload["mule_risk_score"], threshold), use_container_width=True
+            )
             st.metric("Raw model score", f"{score_payload['raw_risk_score']:.4f}")
             st.metric("Threshold", f"{score_payload['threshold']:.2f}")
             st.metric("Flagged", "Yes" if score_payload["flagged"] else "No")
@@ -170,15 +168,15 @@ def main() -> None:
             )[:20]
             st.dataframe(
                 pd.DataFrame(
-                    [
-                        {"feature": key, "value": float(value)}
-                        for key, value in feature_items
-                    ]
+                    [{"feature": key, "value": float(value)} for key, value in feature_items]
                 ),
                 hide_index=True,
                 use_container_width=True,
             )
-            st.caption("Values are raw engineered features; use the risk-drivers tab for SHAP contributions.")
+            st.caption(
+                "Values are raw engineered features; use the risk-drivers tab for SHAP "
+                "contributions."
+            )
 
         with subtab_network:
             depth = st.slider("Graph depth", min_value=1, max_value=3, value=2)
@@ -235,10 +233,7 @@ def main() -> None:
                     st.error(str(exc))
 
             result = st.session_state.get("investigation_result")
-            if (
-                result
-                and st.session_state.get("investigation_account") == selected_id
-            ):
+            if result and st.session_state.get("investigation_account") == selected_id:
                 report = result["report"]
                 st.success(f"Source: {report.analysis_source.upper()}")
                 if report.fallback_reason:

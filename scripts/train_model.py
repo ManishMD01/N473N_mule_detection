@@ -23,9 +23,7 @@ def main() -> None:
 
     settings = load_settings()
     if args.smote:
-        settings = dataclasses.replace(
-            settings, ml=dataclasses.replace(settings.ml, smote=True)
-        )
+        settings = dataclasses.replace(settings, ml=dataclasses.replace(settings.ml, smote=True))
 
     if args.regenerate or args.accounts or not dataset_path(settings).exists():
         dataset = generate_dataset(

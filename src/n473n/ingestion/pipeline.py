@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from ..config import Settings
-from .generator import SyntheticGenerator, generate_dataset
+from .generator import generate_dataset
 from .schemas import Dataset
 
 

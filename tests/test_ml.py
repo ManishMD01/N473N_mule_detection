@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import numpy as np
 
-import pytest
-
 from n473n.ml.explain import top_drivers
 from n473n.ml.features import build_all_features
 from n473n.ml.predict import score_features
@@ -28,9 +26,7 @@ def test_training_calibration_and_scoring(settings, dataset, trained):
     assert scores["raw_risk_score"].between(0.0, 1.0).all()
     assert scores["flagged"].any()
 
-    mule_id = next(
-        label.account_id for label in dataset.labels if label.is_mule
-    )
+    mule_id = next(label.account_id for label in dataset.labels if label.is_mule)
     drivers = top_drivers(bundle, features.loc[mule_id], top_k=8)
     assert len(drivers) == 8
     assert all(item["feature"] in bundle.feature_columns for item in drivers)

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
+from collections import defaultdict
 
 import networkx as nx
 import pandas as pd
@@ -33,19 +33,13 @@ def compute_graph_features(graph: TransactionGraph, seed: int = 42) -> pd.DataFr
     out_degree = dict(projection.out_degree())
     in_strength = {
         node: float(
-            sum(
-                edge.get("amount_sum", 0.0)
-                for _, _, edge in projection.in_edges(node, data=True)
-            )
+            sum(edge.get("amount_sum", 0.0) for _, _, edge in projection.in_edges(node, data=True))
         )
         for node in accounts
     }
     out_strength = {
         node: float(
-            sum(
-                edge.get("amount_sum", 0.0)
-                for _, _, edge in projection.out_edges(node, data=True)
-            )
+            sum(edge.get("amount_sum", 0.0) for _, _, edge in projection.out_edges(node, data=True))
         )
         for node in accounts
     }
@@ -97,7 +91,9 @@ def compute_graph_features(graph: TransactionGraph, seed: int = 42) -> pd.DataFr
             count = device_counts.get(device_id, 1)
             if count > 1:
                 shared_device_count[account_id] += 1
-                max_device_account_count[account_id] = max(max_device_account_count[account_id], count)
+                max_device_account_count[account_id] = max(
+                    max_device_account_count[account_id], count
+                )
                 shared_accounts[account_id].update(graph.device_accounts[device_id])
         for ip_id in account.ip_ids:
             count = ip_counts.get(ip_id, 1)
@@ -126,7 +122,9 @@ def compute_graph_features(graph: TransactionGraph, seed: int = 42) -> pd.DataFr
     frame["three_cycle_count"] = pd.Series(three_cycles).reindex(accounts).fillna(0).astype(int)
     frame["fan_in"] = frame["in_degree"]
     frame["fan_out"] = frame["out_degree"]
-    frame["shared_device_count"] = pd.Series(shared_device_count).reindex(accounts).fillna(0).astype(int)
+    frame["shared_device_count"] = (
+        pd.Series(shared_device_count).reindex(accounts).fillna(0).astype(int)
+    )
     frame["shared_ip_count"] = pd.Series(shared_ip_count).reindex(accounts).fillna(0).astype(int)
     frame["max_device_account_count"] = (
         pd.Series(max_device_account_count).reindex(accounts).fillna(1).astype(int)
@@ -134,9 +132,12 @@ def compute_graph_features(graph: TransactionGraph, seed: int = 42) -> pd.DataFr
     frame["max_ip_account_count"] = (
         pd.Series(max_ip_account_count).reindex(accounts).fillna(1).astype(int)
     )
-    frame["shared_account_count"] = pd.Series(
-        {account: len(members) for account, members in shared_accounts.items()}
-    ).reindex(accounts).fillna(0).astype(int)
+    frame["shared_account_count"] = (
+        pd.Series({account: len(members) for account, members in shared_accounts.items()})
+        .reindex(accounts)
+        .fillna(0)
+        .astype(int)
+    )
     return frame.astype(float)
 
 

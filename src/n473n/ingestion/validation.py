@@ -18,9 +18,7 @@ def validate_dataset(dataset: Dataset) -> None:
         raise DatasetValidationError("label count does not match account count")
     missing_labels = account_set - {label.account_id for label in dataset.labels}
     if missing_labels:
-        raise DatasetValidationError(
-            f"missing labels for accounts: {sorted(missing_labels)[:5]}"
-        )
+        raise DatasetValidationError(f"missing labels for accounts: {sorted(missing_labels)[:5]}")
     unknown_labels = {label.account_id for label in dataset.labels} - account_set
     if unknown_labels:
         raise DatasetValidationError("labels reference unknown accounts")
@@ -39,6 +37,4 @@ def validate_dataset(dataset: Dataset) -> None:
                 f"transaction {txn.transaction_id} references unknown accounts"
             )
         if txn.from_account_id == txn.to_account_id:
-            raise DatasetValidationError(
-                f"transaction {txn.transaction_id} has a self-loop"
-            )
+            raise DatasetValidationError(f"transaction {txn.transaction_id} has a self-loop")

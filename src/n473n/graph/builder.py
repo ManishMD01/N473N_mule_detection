@@ -152,7 +152,9 @@ class TransactionGraph:
                 return ip.country
         return "Unknown"
 
-    def subgraph(self, account_id: str, depth: int = 2) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    def subgraph(
+        self, account_id: str, depth: int = 2
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         """Return a serializable node/edge subgraph around an account."""
         if account_id not in self._account_map:
             raise KeyError(f"unknown account: {account_id}")

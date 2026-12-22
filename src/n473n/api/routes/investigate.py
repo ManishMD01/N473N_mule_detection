@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+from ...llm.investigator import InvestigationSkipped
 from ..deps import PlatformService, get_service
 from ..schemas import InvestigationResponse
-from ...llm.investigator import InvestigationSkipped
 
 router = APIRouter(tags=["investigation"])
 

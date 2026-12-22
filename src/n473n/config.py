@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping
 
 import yaml
 
@@ -177,7 +177,12 @@ def load_settings(config_path: str | Path | None = None) -> Settings:
         str(key): float(value)
         for key, value in gen_raw.get(
             "typology_weights",
-            {"layering": 0.3, "smurfing": 0.25, "dormant_spike": 0.2, "shared_infrastructure": 0.25},
+            {
+                "layering": 0.3,
+                "smurfing": 0.25,
+                "dormant_spike": 0.2,
+                "shared_infrastructure": 0.25,
+            },
         ).items()
     }
 
@@ -189,9 +194,7 @@ def load_settings(config_path: str | Path | None = None) -> Settings:
             "graph": [],
         },
     )
-    feature_groups = {
-        str(group): tuple(columns) for group, columns in feature_groups_raw.items()
-    }
+    feature_groups = {str(group): tuple(columns) for group, columns in feature_groups_raw.items()}
 
     return Settings(
         seed=int(merged.get("seed", 42)),

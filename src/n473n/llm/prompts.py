@@ -34,45 +34,65 @@ parties, or legal conclusions. Distinguish a complicit syndicate node from an un
 deceived victim when the evidence supports it; otherwise state that the assessment is unknown.
 
 ACCOUNT
-- Account: {account['account_id']}
-- Holder/type: {account['holder_type']} / {account['account_type']}
-- Status: {account['status']}; country: {account['country']}; currency: {account['currency']}
-- Opened: {account['opened_at']} (age {account['account_age_days']:.0f} days)
-- KYC risk tier: {account['kyc_risk_tier']}; verified: {account['kyc_verified']}
-- Occupation: {account['occupation']}; income band: {account['income_band']}
-- Devices/IPs: {account['device_count']} device(s), {account['ip_count']} IP address(es)
+- Account: {account["account_id"]}
+- Holder/type: {account["holder_type"]} / {account["account_type"]}
+- Status: {account["status"]}; country: {account["country"]}; currency: {account["currency"]}
+- Opened: {account["opened_at"]} (age {account["account_age_days"]:.0f} days)
+- KYC risk tier: {account["kyc_risk_tier"]}; verified: {account["kyc_verified"]}
+- Occupation: {account["occupation"]}; income band: {account["income_band"]}
+- Devices/IPs: {account["device_count"]} device(s), {account["ip_count"]} IP address(es)
 
 RISK
-- Calibrated mule risk score: {context['risk_score']:.4f} (threshold {context['threshold']:.2f})
-- Model: {context['model_name'] or 'tree ensemble'}
+- Calibrated mule risk score: {context["risk_score"]:.4f} (threshold {context["threshold"]:.2f})
+- Model: {context["model_name"] or "tree ensemble"}
 
 BEHAVIORAL EVIDENCE
-- Transactions: {behavior['txn_count_total']:.0f} total, {behavior['in_count_total']:.0f} in / {behavior['out_count_total']:.0f} out
-- Amounts: in={_fmt(behavior['in_amount_total'])}, out={_fmt(behavior['out_amount_total'])}, net={_fmt(behavior['net_amount'])}
-- 24h velocity: {behavior['velocity_count_24h']:.0f} transactions / {_fmt(behavior['velocity_amount_24h'])}
-- 1h velocity: {behavior['velocity_count_1h']:.0f} transactions / {_fmt(behavior['velocity_amount_1h'])}
-- Median hold time before outbound: {_fmt(behavior['median_hold_time_hours'])} hours
-- Pass-through ratio within 24h: {_fmt(behavior['pass_through_ratio_24h'])}
-- Balance std/CV: {_fmt(behavior['balance_std'])} / {_fmt(behavior['balance_cv'])}
-- Max drawdown: {_fmt(behavior['max_drawdown'])}; max gap: {_fmt(behavior['max_gap_days'])} days
-- Days since last activity: {_fmt(behavior['days_since_last_activity'])}; active days: {_fmt(behavior['active_days'])}
-- Large transactions (>= structuring threshold): {_fmt(behavior['large_txn_count'])}
-- Sub-threshold transactions: {_fmt(behavior['sub_threshold_count'])}
-- After-hours ratio: {_fmt(behavior['after_hours_ratio'])}
+- Transactions: {behavior["txn_count_total"]:.0f} total, {behavior["in_count_total"]:.0f} in / {
+        behavior["out_count_total"]:.0f} out
+- Amounts: in={_fmt(behavior["in_amount_total"])}, out={_fmt(behavior["out_amount_total"])}, net={
+        _fmt(behavior["net_amount"])
+    }
+- 24h velocity: {behavior["velocity_count_24h"]:.0f} transactions / {
+        _fmt(behavior["velocity_amount_24h"])
+    }
+- 1h velocity: {behavior["velocity_count_1h"]:.0f} transactions / {
+        _fmt(behavior["velocity_amount_1h"])
+    }
+- Median hold time before outbound: {_fmt(behavior["median_hold_time_hours"])} hours
+- Pass-through ratio within 24h: {_fmt(behavior["pass_through_ratio_24h"])}
+- Balance std/CV: {_fmt(behavior["balance_std"])} / {_fmt(behavior["balance_cv"])}
+- Max drawdown: {_fmt(behavior["max_drawdown"])}; max gap: {_fmt(behavior["max_gap_days"])} days
+- Days since last activity: {_fmt(behavior["days_since_last_activity"])}; active days: {
+        _fmt(behavior["active_days"])
+    }
+- Large transactions (>= structuring threshold): {_fmt(behavior["large_txn_count"])}
+- Sub-threshold transactions: {_fmt(behavior["sub_threshold_count"])}
+- After-hours ratio: {_fmt(behavior["after_hours_ratio"])}
 
 GRAPH EVIDENCE
-- PageRank (amount/count): {_fmt(graph['pagerank'])} / {_fmt(graph['pagerank_count'])}
-- Betweenness: {_fmt(graph['betweenness'])}
-- In/out degree: {graph['in_degree']:.0f}/{graph['out_degree']:.0f}; in/out strength: {_fmt(graph['in_strength'])}/{_fmt(graph['out_strength'])}
-- Louvain community size: {graph['community_size']:.0f}; large-community flag: {graph['is_large_community']}
-- SCC size / cycle flags: {graph['scc_size']:.0f} / {graph['has_cycle']:.0f}; 2-cycles: {graph['two_cycle_count']:.0f}; 3-cycles: {graph['three_cycle_count']:.0f}
-- Shared devices/IPs: {graph['shared_device_count']:.0f}/{graph['shared_ip_count']:.0f}; max device/IP account counts: {graph['max_device_account_count']:.0f}/{graph['max_ip_account_count']:.0f}
-- Accounts sharing any device/IP with this account: {graph['shared_account_count']:.0f}
+- PageRank (amount/count): {_fmt(graph["pagerank"])} / {_fmt(graph["pagerank_count"])}
+- Betweenness: {_fmt(graph["betweenness"])}
+- In/out degree: {graph["in_degree"]:.0f}/{graph["out_degree"]:.0f}; in/out strength: {
+        _fmt(graph["in_strength"])
+    }/{_fmt(graph["out_strength"])}
+- Louvain community size: {graph["community_size"]:.0f}; large-community flag: {
+        graph["is_large_community"]
+    }
+- SCC size / cycle flags: {graph["scc_size"]:.0f} / {graph["has_cycle"]:.0f}; 2-cycles: {
+        graph["two_cycle_count"]:.0f}; 3-cycles: {graph["three_cycle_count"]:.0f}
+- Shared devices/IPs: {graph["shared_device_count"]:.0f}/{
+        graph["shared_ip_count"]:.0f}; max device/IP account counts: {
+        graph["max_device_account_count"]:.0f}/{graph["max_ip_account_count"]:.0f}
+- Accounts sharing any device/IP with this account: {graph["shared_account_count"]:.0f}
 
 SUBGRAPH SUMMARY
-- Nodes: {subgraph['node_count']} total ({subgraph['account_count']} accounts, {subgraph['device_count']} devices, {subgraph['ip_count']} IPs)
-- Edges: {subgraph['edge_count']} total; transaction value in subgraph: {_fmt(subgraph['transaction_value'])}
-- Top counterparties by value: {json.dumps(subgraph['top_counterparties'], default=_fmt)}
+- Nodes: {subgraph["node_count"]} total ({subgraph["account_count"]} accounts, {
+        subgraph["device_count"]
+    } devices, {subgraph["ip_count"]} IPs)
+- Edges: {subgraph["edge_count"]} total; transaction value in subgraph: {
+        _fmt(subgraph["transaction_value"])
+    }
+- Top counterparties by value: {json.dumps(subgraph["top_counterparties"], default=_fmt)}
 - Evidence notes: {evidence_lines}
 
 TOP SHAP DRIVERS
@@ -86,17 +106,22 @@ TASKS
 5. Recommend 1-6 concrete next steps.
 
 Return ONLY a JSON object with this schema:
-{json.dumps({
-    'account_id': 'string',
-    'risk_narrative': 'string',
-    'typology': 'string',
-    'complicity_assessment': 'complicit_syndicate_node | unwitting_victim | deceived_victim | unknown',
-    'sar_summary': 'string',
-    'recommended_actions': ['string'],
-    'confidence': 'number 0-1',
-    'key_evidence': ['string'],
-    'needs_human_review': 'boolean'
-}, indent=2)}
+{
+        json.dumps(
+            {
+                "account_id": "string",
+                "risk_narrative": "string",
+                "typology": "string",
+                "complicity_assessment": "complicit_syndicate_node | unwitting_victim | deceived_victim | unknown",
+                "sar_summary": "string",
+                "recommended_actions": ["string"],
+                "confidence": "number 0-1",
+                "key_evidence": ["string"],
+                "needs_human_review": "boolean",
+            },
+            indent=2,
+        )
+    }
 """
 
 

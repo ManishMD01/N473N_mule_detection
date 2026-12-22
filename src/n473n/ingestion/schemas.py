@@ -154,9 +154,7 @@ class Dataset:
             accounts=[Account.model_validate(item) for item in payload["accounts"]],
             devices=[Device.model_validate(item) for item in payload["devices"]],
             ips=[IPAddress.model_validate(item) for item in payload["ips"]],
-            transactions=[
-                Transaction.model_validate(item) for item in payload["transactions"]
-            ],
+            transactions=[Transaction.model_validate(item) for item in payload["transactions"]],
             labels=[AccountLabel.model_validate(item) for item in payload["labels"]],
             observation_start=datetime.fromisoformat(payload["observation_start"]),
             observation_end=datetime.fromisoformat(payload["observation_end"]),

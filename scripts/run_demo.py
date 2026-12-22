@@ -36,7 +36,9 @@ def main() -> None:
     print("Training model...")
     bundle, metadata = train_model(settings, dataset=dataset)
     print(f"PR-AUC: {metadata['metrics_at_threshold'].get('pr_auc')}")
-    print(f"Recall at {metadata['threshold']:.2f}: {metadata['metrics_at_threshold'].get('recall')}")
+    print(
+        f"Recall at {metadata['threshold']:.2f}: {metadata['metrics_at_threshold'].get('recall')}"
+    )
 
     service = PlatformService.build(settings, dataset=dataset)
     flagged = service.flagged_accounts(threshold=settings.ml.threshold, limit=5)
@@ -44,9 +46,11 @@ def main() -> None:
         print("No flagged accounts; try regenerating with a different seed.")
         return
     account_id = flagged[0]["account_id"]
-    print(f"\nTop flagged account: {account_id} "
-          f"(score {flagged[0]['mule_risk_score']:.3f}, "
-          f"top driver: {flagged[0]['top_driver']})")
+    print(
+        f"\nTop flagged account: {account_id} "
+        f"(score {flagged[0]['mule_risk_score']:.3f}, "
+        f"top driver: {flagged[0]['top_driver']})"
+    )
     result = service.investigate(account_id, force=True)
     report = InvestigationReport.model_validate(result["report"])
     print(f"Analysis source: {report.analysis_source}")
