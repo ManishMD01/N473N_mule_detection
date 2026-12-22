@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import numpy as np
 import pandas as pd
 
@@ -42,21 +44,24 @@ def top_drivers(
             }
             for feature, shap_value in zip(bundle.feature_columns, shap_values, strict=True)
         ]
-        records.sort(key=lambda item: item["abs_shap"], reverse=True)  # type: ignore[arg-type]
+        records.sort(key=lambda item: item["abs_shap"], reverse=True)
         return records[:top_k]
     except Exception:
         importances = bundle.model.feature_importances_
         order = np.argsort(importances)[::-1][:top_k]
-        return [
-            {
-                "feature": bundle.feature_columns[index],
-                "value": float(feature_row.get(bundle.feature_columns[index], 0.0)),
-                "shap_value": 0.0,
-                "abs_shap": float(importances[index]),
-                "direction": "model_gain",
-            }
-            for index in order
-        ]
+        return cast(
+            list[dict[str, object]],
+            [
+                {
+                    "feature": bundle.feature_columns[index],
+                    "value": float(feature_row.get(bundle.feature_columns[index], 0.0)),
+                    "shap_value": 0.0,
+                    "abs_shap": float(importances[index]),
+                    "direction": "model_gain",
+                }
+                for index in order
+            ],
+        )
 
 
 def explain_accounts(

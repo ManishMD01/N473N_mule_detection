@@ -29,7 +29,9 @@ def ingest_payload(payload: Any, settings: Settings) -> Dataset:
     """Validate and persist an externally supplied dataset payload."""
     if isinstance(payload, Dataset):
         dataset = payload
-    elif isinstance(payload, (str, Path)):
+    elif isinstance(payload, Path):
+        dataset = Dataset.load(payload)
+    elif isinstance(payload, str):
         source = Path(payload)
         if source.exists():
             dataset = Dataset.load(source)

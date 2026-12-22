@@ -125,7 +125,7 @@ class TransactionGraph:
                 for left, right in combinations(members, 2):
                     shared_weights[frozenset((left, right))] += 1
         for pair, weight in shared_weights.items():
-            left, right = tuple(pair)  # type: ignore[arg-type]
+            left, right = tuple(pair)
             if self.undirected.has_edge(left, right):
                 self.undirected[left][right]["weight"] += weight
                 self.undirected[left][right]["shared_infrastructure"] = True
@@ -162,12 +162,12 @@ class TransactionGraph:
         frontier = {account_id}
         for _ in range(max(0, depth)):
             next_frontier: set[str] = set()
-            for account in frontier:
-                next_frontier.update(self.projection.successors(account))
-                next_frontier.update(self.projection.predecessors(account))
-                for device_id in self._account_map[account].device_ids:
+            for frontier_account in frontier:
+                next_frontier.update(self.projection.successors(frontier_account))
+                next_frontier.update(self.projection.predecessors(frontier_account))
+                for device_id in self._account_map[frontier_account].device_ids:
                     next_frontier.update(self.device_accounts.get(device_id, set()))
-                for ip_id in self._account_map[account].ip_ids:
+                for ip_id in self._account_map[frontier_account].ip_ids:
                     next_frontier.update(self.ip_accounts.get(ip_id, set()))
             next_frontier.discard(account_id)
             seen.update(next_frontier)

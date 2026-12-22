@@ -14,7 +14,7 @@ from ..ml.train import ModelBundle
 from ..store.repository import Repository
 from .client import LLMError, MockLLMClient, create_llm_client
 from .prompts import build_investigation_prompt, response_schema
-from .schemas import InvestigationReport
+from .schemas import ComplicityAssessment, InvestigationReport
 
 
 class InvestigationSkipped(RuntimeError):
@@ -274,6 +274,7 @@ class InvestigationService:
         else:
             hypothesis = "mixed/complex"
 
+        complicity: ComplicityAssessment
         if hypothesis == "smurfing":
             complicity = "complicit_syndicate_node"
         elif hypothesis == "shared_infrastructure":

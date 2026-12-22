@@ -117,7 +117,7 @@ def build_behavioral_features(
 
         gaps = [
             (later[0] - earlier[0]).total_seconds() / 86400
-            for earlier, later in zip(balance_points, balance_points[1:])
+            for earlier, later in zip(balance_points, balance_points[1:], strict=False)
         ]
         max_gap = max(gaps) if gaps else 0.0
         last_activity = max((txn.timestamp for txn in all_sorted), default=None)
@@ -187,7 +187,7 @@ def build_static_features(dataset: Dataset, end: datetime | None = None) -> pd.D
     type_scores = {"checking": 0, "savings": 1, "business": 2, "joint": 3}
     status_scores = {"active": 0, "dormant": 1, "closed": 2}
 
-    rows: list[dict[str, float]] = []
+    rows: list[dict[str, object]] = []
     for account in dataset.accounts:
         rows.append(
             {

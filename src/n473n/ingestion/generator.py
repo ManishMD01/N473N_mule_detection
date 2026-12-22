@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime, timedelta
-from typing import Literal
+from typing import Literal, cast
 
 import numpy as np
 
@@ -224,24 +224,24 @@ class SyntheticGenerator:
         )
 
     # ------------------------------------------------------------------ setup
-    def _allocate_counts(self, total: int, weights: dict[str, float]) -> dict[Typology, int]:
-        keys = [key for key, value in weights.items() if value > 0]  # type: ignore[list-item]
+    def _allocate_counts(self, total: int, weights: Mapping[str, float]) -> dict[Typology, int]:
+        keys: list[Typology] = [cast(Typology, key) for key, value in weights.items() if value > 0]
         if not keys:
-            keys = ["layering"]  # type: ignore[list-item]
-        normalized = sum(float(weights[key]) for key in keys)  # type: ignore[arg-type]
-        raw = {key: total * float(weights[key]) / normalized for key in keys}  # type: ignore[arg-type]
+            keys = ["layering"]
+        normalized = sum(weights[key] for key in keys)
+        raw = {key: total * weights[key] / normalized for key in keys}
         counts = {key: int(math.floor(raw[key])) for key in keys}
         remainder = total - sum(counts.values())
         order = sorted(keys, key=lambda key: raw[key] - counts[key], reverse=True)
         for offset in range(max(0, remainder)):
-            counts[order[offset % len(order)]] += 1  # type: ignore[index]
+            counts[order[offset % len(order)]] += 1
         if total >= len(keys):
             for key in keys:
                 if counts[key] == 0:
                     donor = max(keys, key=lambda candidate: counts[candidate])
                     counts[donor] -= 1
                     counts[key] += 1
-        return counts  # type: ignore[return-value]
+        return counts
 
     def _create_account(self, index: int, typology: Typology) -> None:
         account_id = f"ACC{index:05d}"
@@ -575,7 +575,7 @@ class SyntheticGenerator:
         complicity = str(
             self.rng.choice(
                 list(weights),
-                p=[weights[value] for value in weights],  # type: ignore[arg-type]
+                p=[weights[value] for value in weights],
             )
         )
         confidence = float(self.rng.uniform(0.92, 0.99))
@@ -721,7 +721,13 @@ class SyntheticGenerator:
 def generate_dataset(
     settings: Settings,
     seed: int | None = None,
-    **kwargs: object,
+    num_accounts: int | None = None,
+    observation_days: int | None = None,
+    mule_ratio: float | None = None,
 ) -> Dataset:
     """Convenience wrapper around :class:`SyntheticGenerator`."""
-    return SyntheticGenerator(settings, seed=seed).generate(**kwargs)
+    return SyntheticGenerator(settings, seed=seed).generate(
+        num_accounts=num_accounts,
+        observation_days=observation_days,
+        mule_ratio=mule_ratio,
+    )
