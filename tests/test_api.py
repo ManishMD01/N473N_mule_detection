@@ -31,6 +31,19 @@ def test_api_endpoints(service, settings):
         assert network_body["account_id"] == high["account_id"]
         assert network_body["nodes"]
         assert network_body["edges"]
+        assert any(
+            edge["type"] in {"shares_device", "shares_ip"}
+            for edge in network_body["edges"]
+        )
+
+        bounded = client.get(
+            f"/network/{high['account_id']}?depth=3&max_nodes=50"
+        )
+        assert bounded.status_code == 200
+        bounded_body = bounded.json()
+        assert bounded_body["truncated"] is True
+        assert len(bounded_body["nodes"]) <= 50
+        assert bounded_body["included_nodes"] == len(bounded_body["nodes"])
 
         investigation = client.post(f"/investigate/{high['account_id']}")
         assert investigation.status_code == 200

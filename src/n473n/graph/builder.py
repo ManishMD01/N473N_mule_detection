@@ -218,6 +218,7 @@ class TransactionGraph:
             return selected, False
 
         enqueued = {account_id}
+        expanded: set[str] = set()
         heap: list[tuple[int, float, str]] = [
             (0, -self._node_score(account_id), account_id)
         ]
@@ -227,9 +228,11 @@ class TransactionGraph:
                 truncated = True
                 break
             distance, _negative_score, node = heappop(heap)
-            if node in selected:
+            if node in expanded:
                 continue
-            selected.add(node)
+            expanded.add(node)
+            if node not in selected:
+                selected.add(node)
             if distance >= depth:
                 continue
             for neighbor in self._neighbors(node):

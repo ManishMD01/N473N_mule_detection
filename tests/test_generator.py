@@ -91,3 +91,18 @@ def test_graph_features_and_subgraph(settings, dataset):
     assert account_id in {node["id"] for node in nodes_zero}
     assert all(edge["source"] in {node["id"] for node in nodes_zero} for edge in edges_zero)
     assert all(edge["target"] in {node["id"] for node in nodes_zero} for edge in edges_zero)
+
+
+def test_subgraph_detail_is_bounded(settings, dataset):
+    graph = build_graph(dataset)
+    account_id = dataset.accounts[0].account_id
+    result = graph.subgraph_detail(account_id, depth=2, max_nodes=5)
+
+    assert result.max_nodes == 5
+    assert result.included_nodes == len(result.nodes)
+    assert len(result.nodes) <= 5
+    assert account_id in {node["id"] for node in result.nodes}
+
+    node_ids = {node["id"] for node in result.nodes}
+    assert all(edge["source"] in node_ids for edge in result.edges)
+    assert all(edge["target"] in node_ids for edge in result.edges)

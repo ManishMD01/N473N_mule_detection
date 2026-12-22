@@ -181,13 +181,20 @@ def main() -> None:
         with subtab_network:
             depth = st.slider("Graph depth", min_value=1, max_value=3, value=2)
             try:
-                network_payload = service.network(selected_id, depth=depth)
+                network_payload = service.network(
+                    selected_id, depth=depth, max_nodes=150
+                )
                 figure = network_figure(
                     network_payload["nodes"],
                     network_payload["edges"],
                     center_id=selected_id,
                 )
                 st.plotly_chart(figure, use_container_width=True)
+                if network_payload["truncated"]:
+                    st.warning(
+                        f"Subgraph truncated to {network_payload['included_nodes']} "
+                        f"nodes; increase the cap via the API for the full neighborhood."
+                    )
                 st.write(
                     f"Subgraph: {len(network_payload['nodes'])} nodes, "
                     f"{len(network_payload['edges'])} edges, community size "

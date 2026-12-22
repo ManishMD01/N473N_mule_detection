@@ -87,8 +87,11 @@ Example workflow:
 # Score an account
 curl http://localhost:8000/score/ACC00001
 
-# Inspect its 2-hop transaction/entity subgraph
+# Inspect its 2-hop transaction/entity subgraph (bounded to 300 nodes by default)
 curl "http://localhost:8000/network/ACC00001?depth=2"
+
+# Request a larger bounded neighborhood (maximum 2000 nodes)
+curl "http://localhost:8000/network/ACC00001?depth=3&max_nodes=2000"
 
 # Request an investigation (409 if below threshold unless force=true)
 curl -X POST "http://localhost:8000/investigate/ACC00001?force=true"
