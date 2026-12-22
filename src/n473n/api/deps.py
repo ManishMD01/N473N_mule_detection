@@ -148,18 +148,30 @@ class PlatformService:
             "top_drivers": drivers,
         }
 
-    def network(self, account_id: str, depth: int = 2) -> dict[str, Any]:
+    def network(
+        self,
+        account_id: str,
+        depth: int = 2,
+        max_nodes: int = 300,
+    ) -> dict[str, Any]:
         if account_id not in self.features.index:
             raise KeyError(f"unknown account: {account_id}")
-        nodes, edges = self.graph.subgraph(account_id, depth=max(0, min(depth, 3)))
+        result = self.graph.subgraph_detail(
+            account_id,
+            depth=max(0, min(depth, 3)),
+            max_nodes=max_nodes,
+        )
         feature = self.features.loc[account_id]
         return {
             "account_id": account_id,
             "depth": int(depth),
             "mule_risk_score": float(self.scores.loc[account_id, "mule_risk_score"]),
             "community_size": int(feature.get("community_size", 0)),
-            "nodes": nodes,
-            "edges": edges,
+            "nodes": result.nodes,
+            "edges": result.edges,
+            "truncated": result.truncated,
+            "max_nodes": result.max_nodes,
+            "included_nodes": result.included_nodes,
         }
 
     def investigate(self, account_id: str, force: bool = False) -> dict[str, Any]:

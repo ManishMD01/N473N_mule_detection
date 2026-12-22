@@ -49,6 +49,9 @@ class NetworkResponse(BaseModel):
     depth: int
     mule_risk_score: float
     community_size: int
+    truncated: bool = False
+    max_nodes: int = 300
+    included_nodes: int = 0
     nodes: list[dict[str, Any]]
     edges: list[dict[str, Any]]
 

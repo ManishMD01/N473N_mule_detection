@@ -39,6 +39,7 @@ def create_app(
             "investigation for synthetic bank-account activity."
         ),
         version="0.1.0",
+        lifespan=lifespan,
     )
     app.add_middleware(
         CORSMiddleware,

@@ -94,7 +94,7 @@ class InvestigationService:
         account = self._account_map[account_id]
         feature = self.features.loc[account_id]
         drivers = top_drivers(self.bundle, feature, top_k=self.settings.model.shap_top_k)
-        nodes, edges = self.graph.subgraph(account_id, depth=2)
+        nodes, edges = self.graph.subgraph(account_id, depth=2, max_nodes=200)
         account_nodes = [node for node in nodes if node["type"] == "account"]
         device_nodes = [node for node in nodes if node["type"] == "device"]
         ip_nodes = [node for node in nodes if node["type"] == "ip"]
