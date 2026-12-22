@@ -50,7 +50,25 @@ N473N_mule_detection/
 └── configs/
 ```
 
-## Quick start
+## Installation
+
+The fastest way to get up and running is the provided `install.sh` script. It
+verifies Python 3.11+, creates a virtual environment, installs the package and
+dev dependencies, generates a synthetic dataset, trains/calibrates the model,
+and runs an end-to-end demo.
+
+```bash
+# Clone (if needed) and run the full installer
+git clone <repo-url> N473N_mule_detection
+cd N473N_mule_detection
+
+bash install.sh        # full install + data generation + model training + demo
+bash install.sh --no-demo  # install only; skip the demo run
+```
+
+### Manual installation
+
+Prefer manual steps? Follow the commands below instead.
 
 Requires Python 3.11+.
 
@@ -73,6 +91,14 @@ make generate
 make train
 make demo
 ```
+
+### Environment variables
+
+Create a `.env` (the installer copies `.env.example` for you). Adjust as needed:
+
+- `OPENAI_API_KEY` / `OPENAI_BASE_URL` / `LLM_MODEL`: optional LLM access. If absent,
+  the system uses the deterministic mock investigator.
+- `MULE_DATA_DIR`, `MULE_ARTIFACTS_DIR`: override data/model paths.
 
 ### API
 
