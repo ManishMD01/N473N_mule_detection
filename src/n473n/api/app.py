@@ -18,6 +18,8 @@ def create_app(
 ) -> FastAPI:
     settings = settings or (service.settings if service is not None else load_settings())
 
+    owns_service = service is None
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         if service is None:
@@ -27,7 +29,8 @@ def create_app(
         try:
             yield
         finally:
-            app.state.service.repository.close()
+            if owns_service:
+                app.state.service.repository.close()
 
     app = FastAPI(
         title="N473N AI Money Mule Detection",
