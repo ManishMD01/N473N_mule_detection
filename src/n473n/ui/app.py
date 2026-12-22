@@ -25,7 +25,7 @@ def _gauge(score: float, threshold: float) -> go.Figure:
     color = "#d62728" if score >= threshold else "#2ca02c"
     return go.Figure(
         go.Indicator(
-            mode="gauge+indicator",
+            mode="gauge+number",
             value=score,
             gauge={
                 "axis": {"range": [0, 1]},
