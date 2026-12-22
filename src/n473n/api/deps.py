@@ -15,6 +15,7 @@ from ..ingestion.pipeline import generate_or_load
 from ..ingestion.schemas import Dataset
 from ..llm.investigator import InvestigationService
 from ..ml.explain import top_drivers
+from ..ml.features import build_all_features
 from ..ml.predict import load_model_bundle, score_features
 from ..ml.train import ModelBundle, train_model
 from ..store.repository import Repository

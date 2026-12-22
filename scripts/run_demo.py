@@ -9,6 +9,7 @@ from n473n.api.deps import PlatformService
 from n473n.config import load_settings
 from n473n.ingestion.generator import generate_dataset
 from n473n.ingestion.pipeline import dataset_path, generate_or_load
+from n473n.llm.schemas import InvestigationReport
 from n473n.ml.train import train_model
 
 
@@ -47,7 +48,7 @@ def main() -> None:
           f"(score {flagged[0]['mule_risk_score']:.3f}, "
           f"top driver: {flagged[0]['top_driver']})")
     result = service.investigate(account_id, force=True)
-    report = result["report"]
+    report = InvestigationReport.model_validate(result["report"])
     print(f"Analysis source: {report.analysis_source}")
     print(f"Typology: {report.typology}")
     print(f"Complicity: {report.complicity_assessment}")
