@@ -36,6 +36,25 @@ err()  { printf '%b[ERROR]%b %s\n' "$RED" "$RESET" "$*" >&2; }
 # -----------------------------------------------------------------------------
 # Prerequisite checks
 # -----------------------------------------------------------------------------
+if [ -z "${PYTHON:-}" ] && {
+    ! command -v "$PYTHON_BIN" >/dev/null 2>&1 ||
+    ! "$PYTHON_BIN" -c 'import sys; sys.exit(sys.version_info < (3, 11))' >/dev/null 2>&1
+}; then
+    PYTHON_BIN=""
+    while IFS= read -r candidate; do
+        if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 11))' >/dev/null 2>&1; then
+            PYTHON_BIN="$candidate"
+            break
+        fi
+    done < <(compgen -c | grep -E '^python3\.[0-9]+$' | sort -Vr)
+
+    if [ -z "$PYTHON_BIN" ]; then
+        err "Python 3.11+ not found. Install it or set PYTHON to its interpreter path."
+        exit 1
+    fi
+    log "Using compatible interpreter '$PYTHON_BIN' instead of the default python3."
+fi
+
 command -v "$PYTHON_BIN" >/dev/null 2>&1 || {
     err "Python interpreter '$PYTHON_BIN' not found. Install Python 3.11+ and retry."
     exit 1
