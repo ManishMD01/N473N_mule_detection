@@ -117,7 +117,7 @@ def build_behavioral_features(
 
         gaps = [
             (later[0] - earlier[0]).total_seconds() / 86400
-            for earlier, later in zip(balance_points, balance_points[1:], strict=True)
+            for earlier, later in zip(balance_points, balance_points[1:])
         ]
         max_gap = max(gaps) if gaps else 0.0
         last_activity = max((txn.timestamp for txn in all_sorted), default=None)
